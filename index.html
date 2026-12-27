@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Academic Duel</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0f172a; color: white; text-align: center; padding: 16px; margin: 0; }
+    .card { background: #1e293b; padding: 22px; border-radius: 18px; max-width: 420px; margin: 20px auto; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+    h1 { margin-top: 0; font-size: 26px; }
+    p { color: #cbd5e1; line-height: 1.5; }
+    button { display: block; width: 100%; padding: 14px; margin: 12px 0; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; background: #3b82f6; color: white; transition: 0.2s; }
+    button:hover { background: #2563eb; }
+    .share-btn { background: #10b981; }
+    .share-btn:hover { background: #059669; }
+    .secondary-btn { background: #475569; }
+  </style>
+</head>
+<body>
+  <div class="card" id="app">
+    <h1>⚔️ Academic Duel</h1>
+    <p>Fanni tanlang va 1v1 bilim bellashuvini boshlang!</p>
+    <button onclick="startQuiz('math')">📐 Matematika Dueli</button>
+    <button onclick="startQuiz('english')">🇬🇧 Ingliz Tili Dueli</button>
+  </div>
+
+  <script>
+    const tg = window.Telegram ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const questions = {
+      math: [
+        { q: "Agar 3x + 7 = 22 bo'lsa, x nechaga teng?", opts: ["3", "5", "7", "15"], a: 1 },
+        { q: "2^5 + 3^2 nechaga teng?", opts: ["37", "41", "34", "49"], a: 1 },
+        { q: "Kvadratning perimetri 36 sm. Uning yuzi nechaga teng?", opts: ["81", "36", "72", "18"], a: 0 },
+        { q: "log2(32) + log3(27) nechaga teng?", opts: ["7", "8", "9", "11"], a: 1 },
+        { q: "Agar f(x) = 2x^2 - 3 bo'lsa, f(4) nechaga teng?", opts: ["25", "29", "32", "13"], a: 1 }
+      ],
+      english: [
+        { q: "Choose the correct form: She ___ to school every day.", opts: ["go", "goes", "going", "gone"], a: 1 },
+        { q: "Synonym of 'Abundant':", opts: ["Scarce", "Plentiful", "Tiny", "Difficult"], a: 1 },
+        { q: "If I ___ rich, I would travel the world.", opts: ["am", "was", "were", "be"], a: 2 },
+        { q: "He has been working here ___ 2022.", opts: ["for", "since", "from", "at"], a: 1 },
+        { q: "Antonym of 'Benevolent':", opts: ["Kind", "Generous", "Malicious", "Helpful"], a: 2 }
+      ]
+    };
+
+    let current = [], idx = 0, score = 0, currentSubj = "";
+
+    function startQuiz(subj) {
+      currentSubj = subj === 'math' ? 'Matematika' : 'Ingliz tili';
+      current = questions[subj];
+      idx = 0;
+      score = 0;
+      showQuestion();
+    }
+
+    function showQuestion() {
+      if (idx >= current.length) {
+        const shareText = encodeURIComponent(`⚔️ Men Academic Duel (${currentSubj}) o'yinida ${current.length} tadan ${score} ball to'pladim! Mening natijamni yangilay olasanmi?`);
+        const botUrl = encodeURIComponent("https://t.me");
+        document.getElementById('app').innerHTML = `
+          <h2>🏆 Natija: ${score} / ${current.length}</h2>
+          <p>Do'stingizni bellashuvga chaqiring va kim kuchli ekanini ko'rsating!</p>
+          <button class="share-btn" onclick="window.open('https://t.me{botUrl}&text=${shareText}', '_blank')">🚀 Do'stni bellashuvga chaqirish</button>
+          <button class="secondary-btn" onclick="location.reload()">🔄 Bosh sahifaga qaytish</button>
+        `;
+        return;
+      }
+      const item = current[idx];
+      let html = `<h3>${currentSubj} • Savol ${idx + 1}/${current.length}</h3><p style="font-size:18px; color:white;">${item.q}</p>`;
+      item.opts.forEach((opt, i) => {
+        html += `<button onclick="check(${i})">${opt}</button>`;
+      });
+      document.getElementById('app').innerHTML = html;
+    }
+
+    function check(i) {
+      if (i === current[idx].a) score++;
+      idx++;
+      showQuestion();
+    }
+  </script>
+</body>
+</html>
